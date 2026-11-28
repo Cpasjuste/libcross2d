@@ -25,7 +25,7 @@ KOS_INIT_FLAGS(INIT_DEFAULT);
 extern "C" void pvr_set_zclip(float zc);
 #endif
 
-extern uint8 romdisk[];
+extern uint8_t romdisk[];
 KOS_INIT_ROMDISK(romdisk);
 
 DCRenderer::DCRenderer(const Vector2f &s) : GLRenderer({640, 480}) {
@@ -69,7 +69,7 @@ void DCRenderer::delay(unsigned int ms) {
 bool DCRenderer::mount(Device::Type type, Device::Flag flag) {
 #if 0
     kos_blockdev_t deviceBlock;
-    uint8 deviceType;
+    uint8_t deviceType;
     Device *device = type == Device::Type::Sd ? &devices[0] : &devices[1];
 
     if (!device->inited) {

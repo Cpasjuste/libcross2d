@@ -114,7 +114,7 @@ bool DCIo::removeFile(const std::string &path) {
 
 bool DCIo::removeDir(const std::string &path) {
 
-    dirent_t *ent;
+    const dirent_t *ent;
     file_t fd;
 
     File file = getFile(path);
@@ -206,7 +206,7 @@ bool DCIo::write(const std::string &file, const char *data, size_t size) {
 std::vector<Io::File> DCIo::getDirList(const std::string &path, bool sort, bool showHidden) {
 
     std::vector<Io::File> files;
-    dirent_t *ent;
+    const dirent_t *ent;
     file_t fd;
 
     if (path.empty()) {
@@ -268,7 +268,7 @@ std::vector<Io::File> DCIo::getDirList(const std::string &path, bool sort, bool 
 std::vector<Io::File> DCIo::findFiles(const std::string &path, const std::vector<std::string> &whitelist,
                                          const std::string &blacklist, bool stopOnFirst) {
     std::vector<Io::File> files{};
-    dirent_t *ent;
+    const dirent_t *ent;
     file_t fd;
 
     if (path.empty()) {
@@ -317,7 +317,7 @@ bool DCIo::_copy(const std::string &src, const std::string &dst,
 
     File srcFile;
     File dstFile;
-    dirent_t *ent;
+    const dirent_t *ent;
     file_t fd;
 
     if (src == dst) {
