@@ -372,7 +372,9 @@ elseif (PLATFORM_DREAMCAST)
     file(GLOB_RECURSE PLATFORM_SOURCES source/platforms/dreamcast/*.c*)
     set(PLATFORM_INCLUDES source/platforms/dreamcast)
     list(APPEND C2D_CFLAGS -D__DREAMCAST__ -D__GL1_IMMEDIATE__ -DNO_KEYBOARD)
-    list(APPEND C2D_LDFLAGS c kallisti kosutils kosext2fs GLdc c z m) # kosfat
+    # GLdc is installed as libGLdc.a (kos-ports) or libGL.a (pacbrew)
+    find_library(GLDC_LIBRARY NAMES GLdc GL REQUIRED)
+    list(APPEND C2D_LDFLAGS c kallisti kosutils kosext2fs ${GLDC_LIBRARY} c z m) # kosfat
     ########################
     # LINUX PLATFORM
     ########################

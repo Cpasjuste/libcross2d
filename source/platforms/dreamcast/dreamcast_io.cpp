@@ -9,6 +9,12 @@
 
 using namespace c2d;
 
+// newlib declares fsync but kos doesn't implement it (needed by libconfig config_write_file)
+extern "C" __attribute__((weak)) int fsync(int fd) {
+    (void) fd;
+    return 0;
+}
+
 Io::File DCIo::getFile(const std::string &path) {
 
     File file{};

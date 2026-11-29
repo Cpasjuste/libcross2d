@@ -25,8 +25,10 @@ KOS_INIT_FLAGS(INIT_DEFAULT);
 extern "C" void pvr_set_zclip(float zc);
 #endif
 
+extern "C" {
 extern uint8_t romdisk[];
 KOS_INIT_ROMDISK(romdisk);
+}
 
 DCRenderer::DCRenderer(const Vector2f &s) : GLRenderer({640, 480}) {
     printf("DCRenderer\n");
