@@ -428,7 +428,13 @@ namespace c2d {
             return;
         }
 
-        Vector2i texSize = m_font->getTexture(m_characterSize)->getTextureSize();
+        // font may have no texture (failed to load)
+        Texture *fontTexture = m_font->getTexture(m_characterSize);
+        if (!fontTexture) {
+            return;
+        }
+
+        Vector2i texSize = fontTexture->getTextureSize();
         if (!m_font->isBmFont() && texSize != m_textureSize) {
             m_textureSize = texSize;
             m_geometryNeedUpdate = true;
@@ -446,12 +452,14 @@ namespace c2d {
             return;
         }
 
-        if (draw) {
+        // font may have no texture (failed to load): don't draw untextured glyphs
+        Texture *fontTexture = m_font->getTexture(m_characterSize);
+        if (draw && fontTexture) {
             Transform combined = transform * getTransform();
             if (getOutlineThickness() > 0) {
-                c2d_renderer->draw(&m_outlineVertices, combined, m_font->getTexture(m_characterSize));
+                c2d_renderer->draw(&m_outlineVertices, combined, fontTexture);
             }
-            c2d_renderer->draw(&m_vertices, combined, m_font->getTexture(m_characterSize));
+            c2d_renderer->draw(&m_vertices, combined, fontTexture);
         }
         C2DObject::onDraw(transform, draw);
     }

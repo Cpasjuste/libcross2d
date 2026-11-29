@@ -193,8 +193,12 @@ if (PLATFORM_DREAMCAST)
             ${PROJECT_NAME}.romdisk ALL
             DEPENDS dummy_romdisk
     )
+    # the romdisk must be generated after data_romfs is (re)populated by the data target,
+    # else parallel builds (ninja) can pack an empty or partial data_romfs directory
+    add_dependencies(${PROJECT_NAME}.romdisk ${PROJECT_NAME}.data)
     add_custom_command(OUTPUT
             dummy_romdisk ${CMAKE_BINARY_DIR}/romdisk.o
+            DEPENDS ${PROJECT_NAME}.data
             COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/data_romfs
             COMMAND ${KOS_BASE}/utils/genromfs/genromfs -f ${CMAKE_BINARY_DIR}/romdisk.img -d ${CMAKE_CURRENT_BINARY_DIR}/data_romfs -v
             COMMAND ${CMAKE_COMMAND} -E env "KOS_ARCH=$ENV{KOS_ARCH}" "KOS_AS=$ENV{KOS_AS}" "KOS_AFLAGS=$ENV{KOS_AFLAGS}" "KOS_LD=$ENV{KOS_LD}" "KOS_OBJCOPY=$ENV{KOS_OBJCOPY}" /bin/bash ${KOS_BASE}/utils/bin2o/bin2o ${CMAKE_BINARY_DIR}/romdisk.img romdisk ${CMAKE_BINARY_DIR}/romdisk.o

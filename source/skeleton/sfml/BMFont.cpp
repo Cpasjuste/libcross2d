@@ -46,9 +46,13 @@ namespace c2d {
     ////////////////////////////////////////////////////////////
     bool BMFont::loadFromFile(const std::string &fntPath) {
         size_t size = c2d_renderer->getIo()->getSize(fntPath);
+        if (size == (size_t) -1 || size < 4) {
+            printf("BMFont::loadFromFile(%s): could not read font file...\n", fntPath.c_str());
+            return false;
+        }
         const auto data = static_cast<char *>(malloc(size));
-        const size_t len = c2d_renderer->getIo()->read(fntPath, data);
-        if (!data || len < 4) {
+        const size_t len = data ? c2d_renderer->getIo()->read(fntPath, data, size) : 0;
+        if (!data || len == (size_t) -1 || len < 4) {
             printf("BMFont::loadFromFile(%s): could not read font file...\n", fntPath.c_str());
             if (data) {
                 free(data);
@@ -57,10 +61,16 @@ namespace c2d {
         }
 
         const std::string texPath = Utility::removeExt(fntPath) + "_0.png";
-        size = c2d_renderer->getIo()->getSize(fntPath);
+        // texture buffer size: texture file size (not the font file size)
+        size = c2d_renderer->getIo()->getSize(texPath);
+        if (size == (size_t) -1 || size < 4) {
+            printf("BMFont::loadFromFile(%s): could not read texture file...\n", texPath.c_str());
+            free(data);
+            return false;
+        }
         const auto texData = static_cast<char *>(malloc(size));
-        const size_t texSize = c2d_renderer->getIo()->read(texPath, texData);
-        if (!texData || texSize < 4) {
+        const size_t texSize = texData ? c2d_renderer->getIo()->read(texPath, texData, size) : 0;
+        if (!texData || texSize == (size_t) -1 || texSize < 4) {
             printf("BMFont::loadFromFile(%s): could not read texture file...\n", texPath.c_str());
             free(data);
             if (texData) {
