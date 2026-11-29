@@ -200,10 +200,17 @@ if (PLATFORM_DREAMCAST)
             COMMAND ${CMAKE_COMMAND} -E env "KOS_ARCH=$ENV{KOS_ARCH}" "KOS_AS=$ENV{KOS_AS}" "KOS_AFLAGS=$ENV{KOS_AFLAGS}" "KOS_LD=$ENV{KOS_LD}" "KOS_OBJCOPY=$ENV{KOS_OBJCOPY}" /bin/bash ${KOS_BASE}/utils/bin2o/bin2o ${CMAKE_BINARY_DIR}/romdisk.img romdisk ${CMAKE_BINARY_DIR}/romdisk.o
     )
     target_sources(${PROJECT_NAME} PRIVATE ${CMAKE_BINARY_DIR}/romdisk.o)
+    # sh-elf objcopy: CMAKE_OBJCOPY may be the host objcopy depending on the toolchain/environment
+    find_program(DC_OBJCOPY NAMES sh-elf-objcopy kos-objcopy
+            HINTS "$ENV{KOS_CC_BASE}/bin" "${KOS_CC_BASE}/bin" "$ENV{KOS_BASE}/utils/build_wrappers"
+            "${KOS_BASE}/utils/build_wrappers" /opt/pacbrew/dc/host/sh-elf/bin /opt/toolchains/dc/sh-elf/bin)
+    if (NOT DC_OBJCOPY)
+        set(DC_OBJCOPY ${CMAKE_OBJCOPY})
+    endif ()
     add_custom_target(${PROJECT_NAME}.bin
             DEPENDS ${PROJECT_NAME}
             DEPENDS ${PROJECT_NAME}.data
-            COMMAND ${CMAKE_OBJCOPY} -R .stack -O binary "${PROJECT_NAME}${CMAKE_EXECUTABLE_SUFFIX}" ${PROJECT_NAME}.bin
+            COMMAND ${DC_OBJCOPY} -R .stack -O binary "$<TARGET_FILE:${PROJECT_NAME}>" ${PROJECT_NAME}.bin
     )
     add_custom_target(${PROJECT_NAME}.cdi
             DEPENDS ${PROJECT_NAME}.bin
