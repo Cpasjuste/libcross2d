@@ -74,6 +74,24 @@ config_setting_t *Config::libConfigAddOrGet(config_setting_t *setting, const std
     return s;
 }
 
+config_setting_t *Config::libConfigGetEmptyArray(config_setting_t *setting, const std::string &name) {
+    config_setting_t *array = config_setting_get_member(setting, name.c_str());
+    if (array && config_setting_type(array) == CONFIG_TYPE_ARRAY) {
+        // clear existing elements (keeps the setting position in the file)
+        while (config_setting_length(array) > 0) {
+            config_setting_remove_elem(array, 0);
+        }
+        return array;
+    }
+
+    if (array) {
+        // wrong type, replace it
+        config_setting_remove(setting, name.c_str());
+    }
+
+    return config_setting_add(setting, name.c_str(), CONFIG_TYPE_ARRAY);
+}
+
 Config::~Config() {
     config_destroy(&m_config);
 }

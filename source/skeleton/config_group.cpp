@@ -293,30 +293,30 @@ bool Group::save(config_setting_t *parent) {
             config_setting_t *setting = Config::libConfigGetOrAdd(root, option.getName(), CONFIG_TYPE_FLOAT);
             config_setting_set_float(setting, (double) option.getFloat());
         } else if (option.getType() == Option::Type::Vector2f) {
-            config_setting_t *array = Config::libConfigGetOrAdd(root, option.getName(), CONFIG_TYPE_ARRAY);
-            config_setting_t *subset = Config::libConfigGetOrAdd(array, "", CONFIG_TYPE_FLOAT);
+            config_setting_t *array = Config::libConfigGetEmptyArray(root, option.getName());
+            config_setting_t *subset = config_setting_add(array, nullptr, CONFIG_TYPE_FLOAT);
             config_setting_set_float(subset, option.getVector2f().x);
-            subset = Config::libConfigGetOrAdd(array, "", CONFIG_TYPE_FLOAT);
+            subset = config_setting_add(array, nullptr, CONFIG_TYPE_FLOAT);
             config_setting_set_float(subset, option.getVector2f().y);
         } else if (option.getType() == Option::Type::FloatRect) {
-            config_setting_t *array = Config::libConfigGetOrAdd(root, option.getName(), CONFIG_TYPE_ARRAY);
-            config_setting_t *subset = Config::libConfigGetOrAdd(array, "", CONFIG_TYPE_FLOAT);
+            config_setting_t *array = Config::libConfigGetEmptyArray(root, option.getName());
+            config_setting_t *subset = config_setting_add(array, nullptr, CONFIG_TYPE_FLOAT);
             config_setting_set_float(subset, option.getFloatRect().left);
-            subset = Config::libConfigGetOrAdd(array, "", CONFIG_TYPE_FLOAT);
+            subset = config_setting_add(array, nullptr, CONFIG_TYPE_FLOAT);
             config_setting_set_float(subset, option.getFloatRect().top);
-            subset = Config::libConfigGetOrAdd(array, "", CONFIG_TYPE_FLOAT);
+            subset = config_setting_add(array, nullptr, CONFIG_TYPE_FLOAT);
             config_setting_set_float(subset, option.getFloatRect().width);
-            subset = Config::libConfigGetOrAdd(array, "", CONFIG_TYPE_FLOAT);
+            subset = config_setting_add(array, nullptr, CONFIG_TYPE_FLOAT);
             config_setting_set_float(subset, option.getFloatRect().height);
         } else if (option.getType() == Option::Type::Color) {
-            config_setting_t *array = Config::libConfigGetOrAdd(root, option.getName(), CONFIG_TYPE_ARRAY);
-            config_setting_t *subset = Config::libConfigGetOrAdd(array, "", CONFIG_TYPE_INT);
+            config_setting_t *array = Config::libConfigGetEmptyArray(root, option.getName());
+            config_setting_t *subset = config_setting_add(array, nullptr, CONFIG_TYPE_INT);
             config_setting_set_int(subset, (int) option.getFloatRect().left);
-            subset = Config::libConfigGetOrAdd(array, "", CONFIG_TYPE_INT);
+            subset = config_setting_add(array, nullptr, CONFIG_TYPE_INT);
             config_setting_set_int(subset, (int) option.getFloatRect().top);
-            subset = Config::libConfigGetOrAdd(array, "", CONFIG_TYPE_INT);
+            subset = config_setting_add(array, nullptr, CONFIG_TYPE_INT);
             config_setting_set_int(subset, (int) option.getFloatRect().width);
-            subset = Config::libConfigGetOrAdd(array, "", CONFIG_TYPE_INT);
+            subset = config_setting_add(array, nullptr, CONFIG_TYPE_INT);
             config_setting_set_int(subset, (int) option.getFloatRect().height);
         } else if (option.getType() == Option::Type::Array) {
             config_setting_t *setting = Config::libConfigGetOrAdd(root, option.getName(), CONFIG_TYPE_STRING);

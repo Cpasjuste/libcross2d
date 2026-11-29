@@ -36,6 +36,9 @@ namespace c2d::config {
 
         static config_setting_t *libConfigAddOrGet(config_setting_t *setting, const std::string &name, int type);
 
+        // get an empty array (existing array elements are removed, so arrays don't grow on each save)
+        static config_setting_t *libConfigGetEmptyArray(config_setting_t *setting, const std::string &name);
+
     private:
         std::string m_path;
         config_t m_config{};
