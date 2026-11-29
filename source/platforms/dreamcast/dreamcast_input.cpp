@@ -35,10 +35,14 @@ Vector2f DCInput::getAxisState(const Player &player, int xAxis, int yAxis) {
 int DCInput::getButtonState(const Player &player, int button) {
     auto data = (InputData *) player.data;
 
-    data->state = (cont_state_t *) maple_dev_status(data->cont);
-    if (!data->state) return -1;
+    // 999: unmapped button (see KEY_JOY_*_DEFAULT in c2d.h)
+    if (button <= 0 || button == 999) return 0;
 
-    return (data->state->buttons & button) == 1;
+    data->state = (cont_state_t *) maple_dev_status(data->cont);
+    if (!data->state) return 0;
+
+    // button is a CONT_* mask
+    return (data->state->buttons & button) ? 1 : 0;
 }
 
 int DCInput::getKeyState(int key) {
