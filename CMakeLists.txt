@@ -371,6 +371,7 @@ elseif (PLATFORM_DREAMCAST)
     #enable_language(ASM)
     file(GLOB_RECURSE PLATFORM_SOURCES source/platforms/dreamcast/*.c*)
     set(PLATFORM_INCLUDES source/platforms/dreamcast)
+    # immediate mode: GLdc (105e325) vertex arrays path hangs on real hardware
     list(APPEND C2D_CFLAGS -D__DREAMCAST__ -D__GL1_IMMEDIATE__ -DNO_KEYBOARD)
     # GLdc is installed as libGLdc.a (kos-ports) or libGL.a (pacbrew)
     find_library(GLDC_LIBRARY NAMES GLdc GL REQUIRED)

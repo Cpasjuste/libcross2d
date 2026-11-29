@@ -79,7 +79,8 @@ namespace c2d {
         Vector2i m_tex_size_pot;
         IntRect m_unlock_rect = IntRect();
         int m_unpack_row_length = 0;
-#ifdef __3DS__
+#if defined(__3DS__) || defined(__DREAMCAST__)
+        // dreamcast: GLdc only supports power of two textures
         bool m_pot = true;
 #else
         bool m_pot = false;

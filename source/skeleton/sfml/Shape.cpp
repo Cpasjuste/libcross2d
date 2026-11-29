@@ -78,7 +78,8 @@ namespace c2d {
 ////////////////////////////////////////////////////////////
     void Shape::setTextureRect(const IntRect &rect) {
         m_tex_rect = rect;
-        if (m_texture) {
+        // pot textures keep their pot pitch (pixels buffer width is the pot width)
+        if (m_texture && !m_texture->isPot()) {
 #if !defined(__VITA__) && !defined(__3DS__)
             m_texture->m_pitch = rect.width * m_texture->m_bpp;
 #endif
