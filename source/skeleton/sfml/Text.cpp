@@ -467,6 +467,13 @@ namespace c2d {
         // No font or text: nothing to draw
         if (!m_font || m_string.empty()) return;
 
+        // texture coordinates are normalized with the font texture size, which may not be known yet
+        // if geometry is built before the first "onUpdate" (getLocalBounds on a hidden text for example)
+        Texture *fontTexture = m_font->getTexture(m_characterSize);
+        if (fontTexture) {
+            m_textureSize = fontTexture->getTextureSize();
+        }
+
         // Clear the previous geometry
         m_vertices.clear();
         m_outlineVertices.clear();
