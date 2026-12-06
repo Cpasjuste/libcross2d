@@ -49,6 +49,8 @@ int GLTexture::createTexture() {
 
     glGenTextures(1, &m_texID);
     glBindTexture(GL_TEXTURE_2D, m_texID);
+    // rows are tightly packed (rgb565 odd widths are not 4 bytes aligned)
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 #ifdef GL_UNPACK_ROW_LENGTH
     glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
 #endif
@@ -101,8 +103,10 @@ int GLTexture::resize(const Vector2i &size, bool keepPixels) {
     if (keepPixels) {
         auto dst = dst_pixels;
         auto src = m_pixels;
-        for (int i = 0; i < m_tex_size.y; i++) {
-            memcpy(dst, src, m_pitch);
+        const int rows = std::min(m_tex_size.y, size.y);
+        const int bytes = std::min(m_pitch, dst_pitch);
+        for (int i = 0; i < rows; i++) {
+            memcpy(dst, src, bytes);
             src += m_pitch;
             dst += dst_pitch;
         }
@@ -114,6 +118,8 @@ int GLTexture::resize(const Vector2i &size, bool keepPixels) {
 
     // update texture
     glBindTexture(GL_TEXTURE_2D, m_texID);
+    // rows are tightly packed (rgb565 odd widths are not 4 bytes aligned)
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 #if defined(GL_UNPACK_ROW_LENGTH)
     glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
 #endif
@@ -125,7 +131,7 @@ int GLTexture::resize(const Vector2i &size, bool keepPixels) {
 
     // update texture information
     m_pitch = dst_pitch;
-    m_tex_size = {size.x, size.y};
+    m_tex_size = m_tex_size_pot = {size.x, size.y};
     m_unlock_rect = {0, 0, size.x, size.y};
     setSize({(float) size.x, (float) size.y});
     setTextureRect(m_unlock_rect);
@@ -142,6 +148,8 @@ void GLTexture::unlock(const uint8_t *pixels) {
 
     glBindTexture(GL_TEXTURE_2D, m_texID);
 
+    // rows are tightly packed (rgb565 odd widths are not 4 bytes aligned)
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 #if defined(GL_UNPACK_ROW_LENGTH)
     glPixelStorei(GL_UNPACK_ROW_LENGTH, m_unpack_row_length);
 #else

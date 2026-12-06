@@ -221,8 +221,8 @@ void ListBox::up() {
     file_index--;
     if (file_index < 0) {
         file_index = (int) files.size() - 1;
-        start_index = (int) files.size() - max_lines;
-        highlight_index = max_lines - 1;
+        start_index = std::max(0, (int) files.size() - max_lines);
+        highlight_index = std::max(0, file_index - start_index);
     } else {
         if (highlight_index <= 0) {
             start_index--;

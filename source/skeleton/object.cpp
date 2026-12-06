@@ -188,24 +188,25 @@ Type C2DObject::getType() const {
 C2DObject::~C2DObject() {
     //printf("~C2DObject(%p): childs = %i\n", this, (int) childs.size());
     // delete tweeners
-    for (auto tween = tweens.begin(); tween != tweens.end();) {
-        if (*tween) {
-            delete (*tween);
-            C2DObject::remove(*tween);
-        }
-    }
+    std::vector<Tween *> tweensCopy = tweens;
     tweens.clear();
+    for (auto tween: tweensCopy) {
+        delete (tween);
+    }
 
     // delete childs
-    for (auto widget = childs.begin(); widget != childs.end();) {
-        if (*widget) {
-            if ((*widget)->deleteMode == DeleteMode::Auto) {
-                //printf("\t~C2DObject(%p): delete child(%p)\n", this, *widget);
-                delete (*widget);
+    std::vector<C2DObject *> childsCopy = childs;
+    childs.clear();
+    for (auto widget: childsCopy) {
+        if (widget) {
+            // detach child first, so it doesn't try to remove itself from us
+            widget->parent = nullptr;
+            if (widget->deleteMode == DeleteMode::Auto) {
+                //printf("\t~C2DObject(%p): delete child(%p)\n", this, widget);
+                delete (widget);
             }
         }
     }
-    childs.clear();
 
     // remove from parent
     if (parent) {

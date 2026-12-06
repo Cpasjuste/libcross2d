@@ -120,6 +120,9 @@ bool Utility::contains(const std::string &str, const std::string &sub) {
 std::string Utility::removeLastSlash(const std::string &string) {
 
     std::string str = string;
+    if (str.empty()) {
+        return str;
+    }
     size_t pos = str.find_last_of('/');
     if (pos == str.length() - 1) {
         str.erase(str.length() - 1);
@@ -147,12 +150,12 @@ int Utility::parseInt(const std::string &str, int defValue) {
 }
 
 unsigned int Utility::parseHex(const std::string &str, int defValue) {
-    size_t pos;
-    auto i = std::stoul(str, &pos, 16);
-    if (pos) {
-        return (int) i;
+    char *end = nullptr;
+    unsigned long i = strtoul(str.c_str(), &end, 16);
+    if (end && end != str.c_str()) {
+        return (unsigned int) i;
     }
-    return defValue;
+    return (unsigned int) defValue;
 }
 
 float Utility::parseFloat(const std::string &str) {

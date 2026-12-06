@@ -154,12 +154,15 @@ int Texture::save(const std::string &path) {
 
     if (m_bpp == 2) {
         // convert RGB565 to RGB888
-        auto *dst = new std::byte[(width * height * 3) / 2 * 3];
-        for (int i = 0, j = 0; i < width * height * 3; i += 2) {
-            int c = m_pixels[i] + (m_pixels[i + 1] << 8);
-            dst[j++] = std::byte(((c & 0xF800) >> 11) << 3);
-            dst[j++] = std::byte(((c & 0x7E0) >> 5) << 2);
-            dst[j++] = std::byte(((c & 0x1F)) << 3);
+        auto *dst = new std::byte[width * height * 3];
+        for (int y = 0, j = 0; y < height; y++) {
+            const uint8_t *src = m_pixels + y * m_pitch;
+            for (int x = 0; x < width * 2; x += 2) {
+                int c = src[x] + (src[x + 1] << 8);
+                dst[j++] = std::byte(((c & 0xF800) >> 11) << 3);
+                dst[j++] = std::byte(((c & 0x7E0) >> 5) << 2);
+                dst[j++] = std::byte(((c & 0x1F)) << 3);
+            }
         }
         res = stbi_write_png(path.c_str(), width, height, 3, dst, width * 3);
         delete[] (dst);

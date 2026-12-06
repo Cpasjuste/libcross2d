@@ -12,14 +12,14 @@ static void audioThread(void *data, Uint8 *stream, int len) {
     int samples = len >> 1;
 
     //printf("c2d::sdl2audio::thread: want: %i (len: %i), queued: %i\n", samples, len, audio->getSampleBufferQueued());
+    audio->lock();
     if (audio->getSampleBufferQueued() >= samples) {
-        audio->lock();
         audio->getSampleBuffer()->pull((int16_t *) stream, samples);
-        audio->unlock();
         //printf("c2d::sdl2audio::thread: queued: %i\n", audio->getSampleBufferQueued());
     } else {
         memset(stream, 0, len);
     }
+    audio->unlock();
 }
 
 SDL2Audio::SDL2Audio(int freq, int samples, C2DAudioCallback cb) : Audio(freq, samples, cb) {
