@@ -7,7 +7,11 @@
 using namespace c2d;
 
 static int16_t *dc_buf = nullptr;
-static snd_stream_hnd_t stream_hnd;
+static snd_stream_hnd_t stream_hnd = SND_STREAM_INVALID;
+// stream start/stop (main thread) and poll (audio thread) must not race:
+// kos asserts when polling a stream which is not started ("stream->channels != 0")
+static mutex_t stream_mutex = MUTEX_INITIALIZER;
+static bool stream_started = false;
 
 #if __GNUC__ < 6
 // OLD KOS (https://github.com/Cpasjuste/kos/tree/gcc-5.2.0)
@@ -43,13 +47,25 @@ static int audioThread(void *data) {
     snd_stream_set_userdata(stream_hnd, audio);
 #endif
 
+    // audio may have been resumed before the stream was allocated
+    mutex_lock(&stream_mutex);
+    if (!audio->isPaused() && !stream_started) {
+        snd_stream_start(stream_hnd, audio->getSampleRate(), audio->getChannels() - 1);
+        stream_started = true;
+    }
+    mutex_unlock(&stream_mutex);
+
     while (audio->isAvailable()) {
         while (audio->isAvailable() &&
                (audio->isPaused() || audio->getSampleBufferQueued() < audio->getSamplesSize() >> 1)) {
             //printf("audioCb: req: %i, filled: %i\n", smp_req, filled);
             thd_pass();
         }
-        snd_stream_poll(stream_hnd);
+        mutex_lock(&stream_mutex);
+        if (stream_started) {
+            snd_stream_poll(stream_hnd);
+        }
+        mutex_unlock(&stream_mutex);
     }
 
     return 0;
@@ -72,13 +88,23 @@ DCAudio::DCAudio(int freq, int samples, C2DAudioCallback cb) : Audio(freq, sampl
 
 void DCAudio::pause(int pause) {
     Audio::pause(pause);
+    mutex_lock(&stream_mutex);
     if (pause) {
-        snd_stream_stop(stream_hnd);
+        if (stream_started) {
+            snd_stream_stop(stream_hnd);
+            stream_started = false;
+        }
+        mutex_unlock(&stream_mutex);
         lock();
         memset(dc_buf, 0, getSamplesSize());
         unlock();
     } else {
-        snd_stream_start(stream_hnd, getSampleRate(), getChannels() - 1);
+        // stream not allocated yet: started by the audio thread
+        if (stream_hnd != SND_STREAM_INVALID && !stream_started) {
+            snd_stream_start(stream_hnd, getSampleRate(), getChannels() - 1);
+            stream_started = true;
+        }
+        mutex_unlock(&stream_mutex);
     }
 }
 
@@ -96,7 +122,13 @@ DCAudio::~DCAudio() {
     thread->join();
     delete (thread);
 
-    snd_stream_stop(stream_hnd);
+    mutex_lock(&stream_mutex);
+    if (stream_started) {
+        snd_stream_stop(stream_hnd);
+        stream_started = false;
+    }
     snd_stream_destroy(stream_hnd);
+    stream_hnd = SND_STREAM_INVALID;
+    mutex_unlock(&stream_mutex);
     snd_stream_shutdown();
 }
