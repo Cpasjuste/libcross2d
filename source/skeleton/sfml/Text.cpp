@@ -42,12 +42,10 @@ namespace {
 
         Vector2f texCoords = {1.0f / (float) texSize.x, 1.0f / (float) texSize.y};
 
-        vertices.append(Vertex({-outlineThickness, top - outlineThickness}, color, texCoords));
-        vertices.append(Vertex({lineLength + outlineThickness, top - outlineThickness}, color, texCoords));
-        vertices.append(Vertex({-outlineThickness, bottom + outlineThickness}, color, texCoords));
-        vertices.append(Vertex({-outlineThickness, bottom + outlineThickness}, color, texCoords));
-        vertices.append(Vertex({lineLength + outlineThickness, top - outlineThickness}, color, texCoords));
-        vertices.append(Vertex({lineLength + outlineThickness, bottom + outlineThickness}, color, texCoords));
+        appendTextQuad(vertices, Vertex({-outlineThickness, top - outlineThickness}, color, texCoords),
+                       Vertex({lineLength + outlineThickness, top - outlineThickness}, color, texCoords),
+                       Vertex({-outlineThickness, bottom + outlineThickness}, color, texCoords),
+                       Vertex({lineLength + outlineThickness, bottom + outlineThickness}, color, texCoords));
     }
 
     // Add a glyph quad to the vertex array
@@ -65,12 +63,10 @@ namespace {
         float u2 = ((float) (glyph.textureRect.left + glyph.textureRect.width) + padding) / (float) texSize.x;
         float v2 = ((float) (glyph.textureRect.top + glyph.textureRect.height) + padding) / (float) texSize.y;
 
-        vertices.append(Vertex({position.x + left - italic * top, position.y + top}, color, {u1, v1}));
-        vertices.append(Vertex({position.x + right - italic * top, position.y + top}, color, {u2, v1}));
-        vertices.append(Vertex({position.x + left - italic * bottom, position.y + bottom}, color, {u1, v2}));
-        vertices.append(Vertex({position.x + left - italic * bottom, position.y + bottom}, color, {u1, v2}));
-        vertices.append(Vertex({position.x + right - italic * top, position.y + top}, color, {u2, v1}));
-        vertices.append(Vertex({position.x + right - italic * bottom, position.y + bottom}, color, {u2, v2}));
+        appendTextQuad(vertices, Vertex({position.x + left - italic * top, position.y + top}, color, {u1, v1}),
+                       Vertex({position.x + right - italic * top, position.y + top}, color, {u2, v1}),
+                       Vertex({position.x + left - italic * bottom, position.y + bottom}, color, {u1, v2}),
+                       Vertex({position.x + right - italic * bottom, position.y + bottom}, color, {u2, v2}));
     }
 }
 
@@ -87,8 +83,8 @@ namespace c2d {
             m_fillColor(255, 255, 255),
             m_outlineColor(0, 0, 0),
             m_outlineThickness(0),
-            m_vertices(Triangles),
-            m_outlineVertices(Triangles),
+            m_vertices(TextPrimitive),
+            m_outlineVertices(TextPrimitive),
             m_bounds(),
             m_geometryNeedUpdate(false) {
         type = Type::Text;
@@ -104,8 +100,8 @@ namespace c2d {
             m_fillColor(255, 255, 255),
             m_outlineColor(0, 0, 0),
             m_outlineThickness(0),
-            m_vertices(Triangles),
-            m_outlineVertices(Triangles),
+            m_vertices(TextPrimitive),
+            m_outlineVertices(TextPrimitive),
             m_bounds(),
             m_geometryNeedUpdate(true) {
         type = Type::Text;

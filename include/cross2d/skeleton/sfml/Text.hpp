@@ -43,6 +43,30 @@
 #endif
 
 namespace c2d {
+    // dreamcast: a quad needs 4 vertices instead of 6, vertices are expensive with GLdc
+    // (quads are not available with opengl es)
+#if defined(__DREAMCAST__) || defined(C2D_TEXT_QUADS)
+    static constexpr PrimitiveType TextPrimitive = Quads;
+#else
+    static constexpr PrimitiveType TextPrimitive = Triangles;
+#endif
+
+    // append a glyph (or line) to a "TextPrimitive" vertex array
+    inline void appendTextQuad(VertexArray &vertices, const Vertex &topLeft, const Vertex &topRight,
+                               const Vertex &bottomLeft, const Vertex &bottomRight) {
+        vertices.append(topLeft);
+        vertices.append(topRight);
+        if (TextPrimitive == Quads) {
+            vertices.append(bottomRight);
+            vertices.append(bottomLeft);
+        } else {
+            vertices.append(bottomLeft);
+            vertices.append(bottomLeft);
+            vertices.append(topRight);
+            vertices.append(bottomRight);
+        }
+    }
+
 ////////////////////////////////////////////////////////////
 /// \brief Graphical text that can be drawn to a render target
 ///
