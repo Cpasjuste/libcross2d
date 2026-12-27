@@ -71,6 +71,55 @@ void Renderer::flip(bool draw, bool inputs) {
         clear();
         Transform trans = Transform::Identity;
         Rectangle::onDraw(trans, draw);
+        drawScreenBorders();
+    }
+}
+
+void Renderer::setScreenArea(const FloatRect &area) {
+    const bool full = area.width <= 0 || area.height <= 0
+                      || area == FloatRect(0, 0, getSize().x, getSize().y);
+    m_screenArea = full ? FloatRect() : area;
+}
+
+FloatRect Renderer::getScreenArea() {
+    return m_screenArea.width > 0 ? m_screenArea : FloatRect(0, 0, getSize().x, getSize().y);
+}
+
+FloatRect Renderer::getScreenProjection() {
+    const FloatRect area = getScreenArea();
+    const float scaleX = getSize().x / area.width, scaleY = getSize().y / area.height;
+    return {-area.left * scaleX, -area.top * scaleY, getSize().x * scaleX, getSize().y * scaleY};
+}
+
+// objects may be drawn outside of the area (animations...): hide them
+void Renderer::drawScreenBorders() {
+    if (m_screenArea.width <= 0) {
+        return;
+    }
+
+    if (!m_screenBorders) {
+        m_screenBorders = new VertexArray(PrimitiveType::Triangles);
+    }
+    m_screenBorders->clear();
+
+    const FloatRect screen = getScreenProjection();
+    const float right = screen.left + screen.width, bottom = screen.top + screen.height;
+    auto addBorder = [this](float x0, float y0, float x1, float y1) {
+        if (x1 > x0 && y1 > y0) {
+            const Vector2f points[6] = {{x0, y0}, {x1, y0}, {x0, y1}, {x0, y1}, {x1, y0}, {x1, y1}};
+            for (const auto &point: points) {
+                m_screenBorders->append({point, Color::Black});
+            }
+        }
+    };
+    addBorder(screen.left, screen.top, 0, bottom);
+    addBorder(getSize().x, screen.top, right, bottom);
+    addBorder(0, screen.top, getSize().x, 0);
+    addBorder(0, getSize().y, getSize().x, bottom);
+
+    if (m_screenBorders->getVertexCount() > 0) {
+        m_screenBorders->update();
+        draw(m_screenBorders, Transform::Identity, nullptr);
     }
 }
 
@@ -105,6 +154,7 @@ ShaderList *Renderer::getShaderList() {
 Renderer::~Renderer() {
     printf("~Renderer(%p)\n", this);
 
+    delete (m_screenBorders);
     delete (m_font);
     delete (m_io);
     delete (m_input);
