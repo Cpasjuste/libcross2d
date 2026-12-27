@@ -21,7 +21,7 @@ SDL2Input::SDL2Input() : Input() {
     if (joystick_count > 0) {
         for (int i = 0; i < joystick_count; i++) {
             if (!SDL_IsGameController(i)) {
-                printf("SDL2Input: joystick %i is not a game controller, skipping!", i);
+                printf("SDL2Input: joystick %i is not a game controller, skipping!\n", i);
                 continue;
             }
 
@@ -35,7 +35,14 @@ SDL2Input::SDL2Input() : Input() {
             m_players[i].id = i;
             m_players[i].enabled = true;
         }
-    } else {
+    }
+
+    // no usable game controller found, enable player 0 for keyboard/touch
+    bool hasPlayer = false;
+    for (int i = 0; i < PLAYER_MAX; i++) {
+        if (m_players[i].enabled) hasPlayer = true;
+    }
+    if (!hasPlayer) {
         // allow keyboard mapping to player1
         m_players[0].enabled = true;
     }

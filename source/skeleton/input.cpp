@@ -306,7 +306,7 @@ void Input::applyRotation(Player *player) {
         player->buttons &= ~Input::Button::B;
         player->buttons &= ~Input::Button::X;
         player->buttons &= ~Input::Button::Y;
-        if (m_dir_rotation == R90) {
+        if (m_button_rotation == R90) {
             if (buttons & Button::Y)
                 player->buttons |= Button::X;
             if (buttons & Button::B)
@@ -315,7 +315,7 @@ void Input::applyRotation(Player *player) {
                 player->buttons |= Button::B;
             if (buttons & Button::X)
                 player->buttons |= Button::A;
-        } else if (m_dir_rotation == R180) {
+        } else if (m_button_rotation == R180) {
             if (buttons & Button::Y)
                 player->buttons |= Button::A;
             if (buttons & Button::B)
@@ -324,7 +324,7 @@ void Input::applyRotation(Player *player) {
                 player->buttons |= Button::Y;
             if (buttons & Button::X)
                 player->buttons |= Button::B;
-        } else if (m_dir_rotation == R270) {
+        } else if (m_button_rotation == R270) {
             if (buttons & Button::Y)
                 player->buttons |= Button::B;
             if (buttons & Button::B)
