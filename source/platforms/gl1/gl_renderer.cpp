@@ -58,10 +58,22 @@ void GLRenderer::draw(VertexArray *vertexArray, const Transform &transform, Text
     vertices = vertexArray->getVertices()->data();
     vertexCount = vertexArray->getVertexCount();
 
+    const float *matrix = transform.getMatrix();
     if (transform == Transform::Identity) {
         glLoadIdentity();
+    } else if (matrix[3] != 0 || matrix[7] != 0) {
+        // perspective: vertices are exactly on the near plane (z = -w), and a rounding error would clip them.
+        // move them between the near and far planes
+        float m[16];
+        for (int i = 0; i < 16; i++) {
+            m[i] = matrix[i];
+        }
+        m[2] = -0.5f * m[3];
+        m[6] = -0.5f * m[7];
+        m[14] = -0.5f * m[15];
+        glLoadMatrixf(m);
     } else {
-        glLoadMatrixf(transform.getMatrix());
+        glLoadMatrixf(matrix);
     }
 
     auto tex = (GLTexture *) texture;
