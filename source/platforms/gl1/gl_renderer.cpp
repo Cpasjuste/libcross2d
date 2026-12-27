@@ -79,16 +79,21 @@ void GLRenderer::draw(VertexArray *vertexArray, const Transform &transform, Text
     GLenum mode = modes[vertexArray->getPrimitiveType()];
 
 #ifdef __GL1_IMMEDIATE__
+    const bool textured = tex && tex->available;
+    // most of the time all the vertices have the same color: only send it when it changes
+    Color color;
     glBegin(mode);
-    for (unsigned int i = 0; i < vertexCount; i++) {
-        if (tex && tex->available) {
-            glTexCoord2f(vertices[i].texCoords.x, vertices[i].texCoords.y);
+    for (size_t i = 0; i < vertexCount; i++) {
+        const Vertex &vertex = vertices[i];
+        const Color &c = vertex.color;
+        if (i == 0 || c.r != color.r || c.g != color.g || c.b != color.b || c.a != color.a) {
+            color = c;
+            glColor4ub(c.r, c.g, c.b, c.a);
         }
-        glColor4f((float) vertices[i].color.r / 255.0f,
-                  (float) vertices[i].color.g / 255.0f,
-                  (float) vertices[i].color.b / 255.0f,
-                  (float) vertices[i].color.a / 255.0f);
-        glVertex2f(vertices[i].position.x, vertices[i].position.y);
+        if (textured) {
+            glTexCoord2f(vertex.texCoords.x, vertex.texCoords.y);
+        }
+        glVertex2f(vertex.position.x, vertex.position.y);
     }
     glEnd();
 #else
