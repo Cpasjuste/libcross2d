@@ -52,6 +52,12 @@ namespace c2d {
 
         virtual void setClearColor(const Color &color);
 
+        // draw everything in a part of the screen, in pixels (gl renderers only).
+        // the content is scaled, and the borders are black. use an empty area to restore the full screen
+        virtual void setScreenArea(const FloatRect &area);
+
+        FloatRect getScreenArea();
+
         // SDL2 only
         virtual void setFullscreen(bool value) {}
 
@@ -91,6 +97,15 @@ namespace c2d {
     protected:
 
         void onUpdate() override;
+
+        // position of the screen borders, in the content coordinates (see setScreenArea)
+        FloatRect getScreenProjection();
+
+        void drawScreenBorders();
+
+        // empty: full screen
+        FloatRect m_screenArea;
+        VertexArray *m_screenBorders = nullptr;
 
         Color m_clearColor = Color::Black;
         bool m_process_inputs = true;

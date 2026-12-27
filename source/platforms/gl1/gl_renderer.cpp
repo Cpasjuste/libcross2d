@@ -32,9 +32,16 @@ void GLRenderer::initGL() {
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 #endif
 
+    setScreenArea(m_screenArea);
+}
+
+void GLRenderer::setScreenArea(const FloatRect &area) {
+    Renderer::setScreenArea(area);
+
+    const FloatRect screen = getScreenProjection();
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    glOrtho(0.0f, getSize().x, getSize().y, 0.0f, 0.0f, 1.0f);
+    glOrtho(screen.left, screen.left + screen.width, screen.top + screen.height, screen.top, 0.0f, 1.0f);
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
 }

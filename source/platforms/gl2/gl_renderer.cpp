@@ -73,6 +73,13 @@ void GLRenderer::draw(VertexArray *vertexArray, const Transform &transform, Text
 
     // projection
     auto projectionMatrix = glm::orthoLH(0.0f, (float) w, (float) h, 0.0f, 0.0f, 1.0f);
+    if (m_screenArea.width > 0) {
+        // the drawable size may not be the renderer size
+        const FloatRect screen = getScreenProjection();
+        const float sx = (float) w / getSize().x, sy = (float) h / getSize().y;
+        projectionMatrix = glm::orthoLH(screen.left * sx, (screen.left + screen.width) * sx,
+                                        (screen.top + screen.height) * sy, screen.top * sy, 0.0f, 1.0f);
+    }
     // view
     auto viewMatrix = glm::make_mat4(transform.getMatrix());
     // mpv

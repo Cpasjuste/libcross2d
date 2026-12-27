@@ -25,6 +25,8 @@ namespace c2d {
 
         void flip(bool draw = true, bool inputs = true) override;
 
+        void setScreenArea(const FloatRect &area) override;
+
     private:
 
         const GLenum modes[7] = {GL_POINTS, GL_LINES, GL_LINE_STRIP, GL_TRIANGLES,
