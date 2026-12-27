@@ -34,6 +34,10 @@ static void *audioCb(snd_stream_hnd_t hnd, int smp_req, int *smp_recv) {
     return dc_buf;
 }
 
+// time to wait between two checks of the audio buffers (ms).
+// the thread must sleep, or it uses all the cpu time it can get (half of it when another thread is busy)
+#define AUDIO_POLL_DELAY 3
+
 static int audioThread(void *data) {
 
     auto audio = (DCAudio *) data;
@@ -55,17 +59,21 @@ static int audioThread(void *data) {
     }
     mutex_unlock(&stream_mutex);
 
+    // this thread is sleeping most of the time: be sure it's not late when others are busy
+    thd_set_prio(thd_get_current(), PRIO_DEFAULT - 1);
+
     while (audio->isAvailable()) {
         while (audio->isAvailable() &&
                (audio->isPaused() || audio->getSampleBufferQueued() < audio->getSamplesSize() >> 1)) {
             //printf("audioCb: req: %i, filled: %i\n", smp_req, filled);
-            thd_pass();
+            thd_sleep(AUDIO_POLL_DELAY);
         }
         mutex_lock(&stream_mutex);
         if (stream_started) {
             snd_stream_poll(stream_hnd);
         }
         mutex_unlock(&stream_mutex);
+        thd_sleep(AUDIO_POLL_DELAY);
     }
 
     return 0;
