@@ -84,6 +84,13 @@ void GLRenderer::draw(VertexArray *vertexArray, const Transform &transform, Text
     auto viewMatrix = glm::make_mat4(transform.getMatrix());
     // mpv
     auto mpvMatrix = projectionMatrix * viewMatrix;
+    if (viewMatrix[0][3] != 0 || viewMatrix[1][3] != 0) {
+        // perspective: vertices are exactly on the near plane, and a rounding error would clip them.
+        // move them between the near and far planes
+        for (int i = 0; i < 4; i++) {
+            mpvMatrix[i][2] = 0;
+        }
+    }
     // set mpv matrix uniform
     shader->SetUniformMatrix("MVPMatrix", glm::value_ptr(mpvMatrix));
 
