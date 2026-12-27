@@ -6,6 +6,9 @@
 
 using namespace c2d;
 
+// analog triggers (0-255) are "pressed" above this value
+#define TRIGGER_THRESHOLD 100
+
 DCInput::DCInput() : Input() {
     for (int i = 0; i < PLAYER_MAX; i++) {
         maple_device_t *cont = maple_enum_type(i, MAPLE_FUNC_CONTROLLER);
@@ -40,6 +43,10 @@ int DCInput::getButtonState(const Player &player, int button) {
 
     data->state = (cont_state_t *) maple_dev_status(data->cont);
     if (!data->state) return 0;
+
+    // the triggers of a standard controller are not buttons
+    if (button == KEY_JOY_LT_DEFAULT && data->state->ltrig > TRIGGER_THRESHOLD) return 1;
+    if (button == KEY_JOY_RT_DEFAULT && data->state->rtrig > TRIGGER_THRESHOLD) return 1;
 
     // button is a CONT_* mask
     return (data->state->buttons & button) ? 1 : 0;
