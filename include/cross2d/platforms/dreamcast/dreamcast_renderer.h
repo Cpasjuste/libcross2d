@@ -5,11 +5,21 @@
 #ifndef DREAMCAST_RENDERER_H
 #define DREAMCAST_RENDERER_H
 
+#ifdef __PVR__
+#include "cross2d/platforms/pvr/pvr_renderer.h"
+#else
 #include "cross2d/platforms/gl1/gl_renderer.h"
+#endif
 
 namespace c2d {
 
-    class DCRenderer : public GLRenderer {
+#ifdef __PVR__
+    typedef PVRRenderer DCBaseRenderer;
+#else
+    typedef GLRenderer DCBaseRenderer;
+#endif
+
+    class DCRenderer : public DCBaseRenderer {
 
     public:
 

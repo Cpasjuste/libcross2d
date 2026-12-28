@@ -52,6 +52,10 @@ namespace c2d {
 
         virtual void setClearColor(const Color &color);
 
+        // disable blending to draw opaque content faster (gl1 and pvr only), and enable it again after that.
+        // with GLdc (dreamcast), the opaque content is always drawn first, under everything else
+        virtual void setBlending(bool enable) {};
+
         // draw everything in a part of the screen, in pixels (gl renderers only).
         // the content is scaled, and the borders are black. use an empty area to restore the full screen
         virtual void setScreenArea(const FloatRect &area);

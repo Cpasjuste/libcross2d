@@ -30,7 +30,7 @@ extern uint8_t romdisk[];
 KOS_INIT_ROMDISK(romdisk);
 }
 
-DCRenderer::DCRenderer(const Vector2f &s) : GLRenderer({640, 480}) {
+DCRenderer::DCRenderer(const Vector2f &s) : DCBaseRenderer({640, 480}) {
     printf("DCRenderer\n");
 
 #if 0
@@ -47,21 +47,27 @@ DCRenderer::DCRenderer(const Vector2f &s) : GLRenderer({640, 480}) {
         pvr_set_zclip(0);
 #endif
 
+#ifdef __PVR__
+    initPVR();
+#else
     glKosInit();
     GLRenderer::initGL();
+#endif
 
     available = true;
 
-    printf("DCRenderer(GL)(%p): %ix%i\n", this, (int) Renderer::getSize().x, (int) Renderer::getSize().y);
+    printf("DCRenderer(%p): %ix%i\n", this, (int) Renderer::getSize().x, (int) Renderer::getSize().y);
 }
 
 void DCRenderer::flip(bool draw, bool inputs) {
     // call base class (draw childs)
-    GLRenderer::flip(draw, inputs);
+    DCBaseRenderer::flip(draw, inputs);
 
+#ifndef __PVR__
     if (draw) {
         glKosSwapBuffers();
     }
+#endif
 }
 
 void DCRenderer::delay(unsigned int ms) {

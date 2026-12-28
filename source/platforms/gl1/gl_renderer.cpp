@@ -147,6 +147,16 @@ void GLRenderer::draw(VertexArray *vertexArray, const Transform &transform, Text
 #endif
 }
 
+void GLRenderer::setBlending(bool enable) {
+    if (enable) {
+        glDepthMask(GL_FALSE);
+        glEnable(GL_BLEND);
+    } else {
+        glDisable(GL_BLEND);
+        glDepthMask(GL_TRUE);
+    }
+}
+
 void GLRenderer::clear() {
     glClearColor((float) m_clearColor.r / 255.0f,
                  (float) m_clearColor.g / 255.0f,
