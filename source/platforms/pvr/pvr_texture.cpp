@@ -17,10 +17,10 @@ PVRTexture::PVRTexture(const unsigned char *buffer, int bufferSize) : Texture(bu
 }
 
 PVRTexture::PVRTexture(const Vector2i &size, Format format) : Texture(size, format) {
-    available = createTexture(false) == 0;
+    available = createTexture(false, true) == 0;
 }
 
-int PVRTexture::createTexture(bool image) {
+int PVRTexture::createTexture(bool image, bool empty) {
     if (!m_pixels) {
         return -1;
     }
@@ -46,7 +46,12 @@ int PVRTexture::createTexture(bool image) {
     } else {
         m_vramFormat = PVR_TXRFMT_ARGB4444 | PVR_TXRFMT_TWIDDLED;
     }
-    upload(m_pixels, rect);
+    if (empty) {
+        // nothing to convert
+        pvr_txr_load(m_pixels, m_vram, w * h * 2);
+    } else {
+        upload(m_pixels, rect);
+    }
 
     return 0;
 }
