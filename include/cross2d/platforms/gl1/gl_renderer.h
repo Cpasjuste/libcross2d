@@ -27,6 +27,8 @@ namespace c2d {
 
         void setScreenArea(const FloatRect &area) override;
 
+        void setBlending(bool enable) override;
+
     private:
 
         const GLenum modes[7] = {GL_POINTS, GL_LINES, GL_LINE_STRIP, GL_TRIANGLES,

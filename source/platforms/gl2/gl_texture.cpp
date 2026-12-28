@@ -143,6 +143,21 @@ int GLTexture::resize(const Vector2i &size, bool keepPixels) {
 void GLTexture::unlock(const uint8_t *pixels) {
     const uint8_t *data = (pixels ? pixels : m_pixels) + m_unlock_rect.top * m_pitch + m_unlock_rect.left * m_bpp;
 
+#ifdef __DREAMCAST__
+    if (m_format == Format::RGB565 && m_unlock_rect == IntRect(0, 0, m_tex_size_pot.x, m_tex_size_pot.y)) {
+        // glTexSubImage2D copies this format byte per byte (GLdc), but glTexImage2D uses the store queues,
+        // and keeps the same video memory if the size doesn't change.
+        // twiddling (enabled by default) must be disabled, or every pixel is converted
+        glDisable(GL_TEXTURE_TWIDDLE_KOS);
+        glBindTexture(GL_TEXTURE_2D, m_texID);
+        glTexImage2D(GL_TEXTURE_2D, 0, m_pixelFormat.internalFormat, m_tex_size_pot.x, m_tex_size_pot.y, 0,
+                     m_pixelFormat.format, m_pixelFormat.type, data);
+        glBindTexture(GL_TEXTURE_2D, 0);
+        glEnable(GL_TEXTURE_TWIDDLE_KOS);
+        return;
+    }
+#endif
+
     //printf("GLTexture::unlock(%p): rect: {%i, %i, %i, %i}, pixels: %p\n",
     //     this, m_unlock_rect.left, m_unlock_rect.top, m_unlock_rect.width, m_unlock_rect.height, data);
 

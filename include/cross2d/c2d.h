@@ -285,6 +285,10 @@ extern c2d::Renderer *c2d_renderer;
 
 #undef BIT
 #include <kos.h>
+#ifdef __PVR__
+#include "cross2d/c2d_pvr.h"
+#define C2DTexture PVRTexture
+#else
 #include <GL/gl.h>
 #include <GL/glu.h>
 #include <GL/glkos.h>
@@ -293,6 +297,7 @@ extern c2d::Renderer *c2d_renderer;
 #undef GL_UNPACK_ROW_LENGTH
 
 #include "cross2d/c2d_gl1.h"
+#endif
 #include "platforms/dreamcast/dreamcast_renderer.h"
 #include "platforms/dreamcast/dreamcast_clock.h"
 #include "platforms/dreamcast/dreamcast_input.h"
@@ -306,7 +311,6 @@ extern c2d::Renderer *c2d_renderer;
 #define C2DClock DCClock
 #define C2DMutex DCMutex
 #define C2DThread DCThread
-#define C2DTexture GLTexture
 #define C2DInput DCInput
 #define C2DAudio DCAudio
 
