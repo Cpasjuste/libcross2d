@@ -32,7 +32,8 @@ namespace c2d {
         uint32_t getVramFormat() const { return m_vramFormat; }
 
     private:
-        int createTexture(bool image);
+        // empty: all the pixels are 0
+        int createTexture(bool image, bool empty = false);
 
         void upload(const uint8_t *pixels, const IntRect &rect);
 
