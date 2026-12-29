@@ -11,8 +11,8 @@ using namespace c2d;
 
 #define VERTEX_BUFFER_SIZE (640 * 1024)
 #define LIST_CAPACITY 2048
-// depth between two draws
-#define DEPTH_STEP (1.0f + 1.0f / 1024)
+// depth between two draws: large enough for the precision of the gpu
+#define DEPTH_STEP (1.0f + 1.0f / 256)
 // closest point to the viewer
 #define W_MIN 0.001f
 
@@ -77,9 +77,17 @@ void PVRRenderer::setState(List *list, const State &state) {
     } else {
         pvr_poly_cxt_col(&context, type);
     }
-    context.gen.culling = PVR_CULLING_NONE;
-    context.depth.comparison = PVR_DEPTHCMP_GEQUAL;
-    context.depth.write = type == PVR_LIST_OP_POLY ? PVR_DEPTHWRITE_ENABLE : PVR_DEPTHWRITE_DISABLE;
+    // skip the triangles without surface: the gpu may draw some pixels of them (lines)
+    context.gen.culling = PVR_CULLING_SMALL;
+    if (type == PVR_LIST_OP_POLY) {
+        // the last one is always the visible one. don't compare: the polygons of a draw have the same depth,
+        // but the gpu computes slightly different values for each of them, and they would flicker
+        context.depth.comparison = PVR_DEPTHCMP_ALWAYS;
+        context.depth.write = PVR_DEPTHWRITE_ENABLE;
+    } else {
+        context.depth.comparison = PVR_DEPTHCMP_GEQUAL;
+        context.depth.write = PVR_DEPTHWRITE_DISABLE;
+    }
     pvr_poly_compile((pvr_poly_hdr_t *) &list->data[list->size++], &context);
 }
 
@@ -341,8 +349,14 @@ void PVRRenderer::draw(VertexArray *vertexArray, const Transform &transform, Tex
 
         case PrimitiveType::TriangleStrip:
             if (!perspective) {
-                for (size_t i = 0; count > 2 && i < count; i++) {
-                    put(v[i], i == count - 1 ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX);
+                // a repeated vertex links two strips: send them separately, without the empty triangles
+                for (size_t first = 0, i = 0; i < count; i++) {
+                    if (i == count - 1 || isSame(v[i], v[i + 1])) {
+                        for (size_t j = first; i - first >= 2 && j <= i; j++) {
+                            put(v[j], j == i ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX);
+                        }
+                        first = i + 1;
+                    }
                 }
             } else {
                 for (size_t i = 0; i + 2 < count; i++) {
