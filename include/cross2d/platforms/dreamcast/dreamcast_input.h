@@ -14,8 +14,6 @@ namespace c2d {
     public:
         DCInput();
 
-        ~DCInput() override;
-
         Player *update() override;
 
         int waitButton(int player = 0) override;
@@ -30,10 +28,15 @@ namespace c2d {
         Vector2f getTouch() override;
 
     private:
-        struct InputData {
-            maple_device_t *cont;
-            cont_state_t *state;
+        struct Controller {
+            int port;
+            int unit;
+            cont_state_t state;
         };
+
+        void updateControllers();
+
+        Controller m_controllers[PLAYER_MAX]{};
     };
 }
 
