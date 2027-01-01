@@ -169,18 +169,19 @@ Input::Player *Input::update() {
         return m_players;
     }
 
-    if (m_repeatClock->getElapsedTime().asMilliseconds() >= m_repeatDelay) {
+    const unsigned int held = m_players[0].buttons;
+    const unsigned int pressed = held & ~m_stateOld;
+    const bool changed = held != m_stateOld;
+    m_stateOld = held;
+    if (changed || m_repeatClock->getElapsedTime().asMilliseconds() >= m_repeatDelay) {
         m_repeatClock->restart();
-        m_stateOld = m_players[0].buttons;
-        return m_players;
-    } else {
-        unsigned int diff = m_stateOld ^ m_players[0].buttons;
-        m_stateOld = m_players[0].buttons;
-        if (diff > 0) {
-            m_repeatClock->restart();
-        } else {
+        m_players[0].buttons = held & (m_repeatButtons | pressed);
+        // 0 means that nothing is held
+        if (held != 0 && m_players[0].buttons == 0) {
             m_players[0].buttons = Button::Delay;
         }
+    } else {
+        m_players[0].buttons = Button::Delay;
     }
 
     return m_players;
@@ -193,6 +194,14 @@ void Input::setRepeatDelay(int ms) {
 
 int Input::getRepeatDelay() {
     return m_repeatDelay;
+}
+
+void Input::setRepeatButtons(unsigned int buttons) {
+    m_repeatButtons = buttons;
+}
+
+unsigned int Input::getHeldButtons() {
+    return m_stateOld;
 }
 
 int Input::clear(int player) {

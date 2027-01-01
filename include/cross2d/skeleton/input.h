@@ -108,6 +108,13 @@ namespace c2d {
 
         virtual int getRepeatDelay();
 
+        // buttons reported again and again while they are held, if a repeat delay is set (default: all).
+        // the others are only reported once, when they are pressed
+        virtual void setRepeatButtons(unsigned int buttons);
+
+        // all the buttons held by the first player, even those which are not reported because of the auto repeat
+        virtual unsigned int getHeldButtons();
+
         virtual void setRotation(const Rotation &dirRotation, const Rotation &buttonRotation);
 
         virtual Rotation getDirRotation();
@@ -137,6 +144,7 @@ namespace c2d {
         Clock *m_repeatClock;
         int m_repeatDelay = 150;
         bool m_repeat = false;
+        unsigned int m_repeatButtons = ~0u;
         unsigned int m_stateOld = 0;
         Rotation m_dir_rotation = R0;
         Rotation m_button_rotation = R0;
