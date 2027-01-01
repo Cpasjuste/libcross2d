@@ -196,10 +196,10 @@ bool POSIXIo::write(const std::string &file, const char *data, size_t size) {
         return false;
     }
 
-    fwrite(data, 1, size, fp);
+    size_t written = fwrite(data, 1, size, fp);
     fclose(fp);
 
-    return true;
+    return written == size;
 }
 
 std::vector<Io::File> POSIXIo::getDirList(const std::string &path, bool sort, bool showHidden) {
@@ -260,7 +260,8 @@ std::vector<Io::File> POSIXIo::findFiles(const std::string &path, const std::vec
     }
 
     if ((dir = opendir(path.c_str())) != nullptr) {
-        while ((ent = readdir(dir)) != nullptr) {
+        bool stop = false;
+        while (!stop && (ent = readdir(dir)) != nullptr) {
             for (const auto &search: whitelist) {
                 if (Utility::contains(ent->d_name, search)) {
                     if (!blacklist.empty() && Utility::contains(ent->d_name, blacklist)) {
@@ -283,8 +284,8 @@ std::vector<Io::File> POSIXIo::findFiles(const std::string &path, const std::vec
                     }
 #endif
                     files.emplace_back(file);
-                    if (stopOnFirst) break;
-                    else continue;
+                    stop = stopOnFirst;
+                    break;
                 }
             }
         }
@@ -321,7 +322,7 @@ bool POSIXIo::_copy(const std::string &src, const std::string &dst,
 
     // The destination is a sub-folder of the source folder
     size_t size = src.size();
-    if (src.compare(0, size, dst) == 0
+    if (size > 0 && dst.size() >= size && dst.compare(0, size, src) == 0
         && (dst[size] == '/' || dst[size - 1] == '/')) {
         if (callback != nullptr) {
             callback(srcFile, dstFile, -1);
@@ -414,7 +415,7 @@ bool POSIXIo::_copyFile(const File &src, const File &dst,
         return false;
     }
 
-    FILE *srcFd = fopen(src.path.c_str(), "r");
+    FILE *srcFd = fopen(src.path.c_str(), "rb");
     if (srcFd == nullptr) {
         if (callback != nullptr) {
             callback(src, dst, -1);
@@ -422,7 +423,7 @@ bool POSIXIo::_copyFile(const File &src, const File &dst,
         return false;
     }
 
-    FILE *dstFd = fopen(dst.path.c_str(), "w");
+    FILE *dstFd = fopen(dst.path.c_str(), "wb");
     if (dstFd == nullptr) {
         fclose(srcFd);
         if (callback != nullptr) {
@@ -448,7 +449,7 @@ bool POSIXIo::_copyFile(const File &src, const File &dst,
     size_t readBytes, writeBytes, totalBytes = 0;
     while ((readBytes = fread(buf, 1, C2D_IO_COPY_BUFFER_SIZE, srcFd)) > 0) {
         writeBytes = fwrite(buf, 1, readBytes, dstFd);
-        if (writeBytes < 0) {
+        if (writeBytes != readBytes) {
             free(buf);
             fclose(srcFd);
             fclose(dstFd);
@@ -460,7 +461,7 @@ bool POSIXIo::_copyFile(const File &src, const File &dst,
 
         if (callback != nullptr) {
             totalBytes += writeBytes;
-            float progress = (float) totalBytes / (float) src.size;
+            float progress = src.size > 0 ? (float) totalBytes / (float) src.size : 1.0f;
             callback(src, dst, progress);
         }
     }

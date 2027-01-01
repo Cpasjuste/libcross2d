@@ -53,7 +53,7 @@ COMPAT_ATTRIBUTE vec4 COLOR;
 COMPAT_ATTRIBUTE vec4 TexCoord;
 COMPAT_VARYING vec4 COL0;
 COMPAT_VARYING vec4 TEX0;
-varying COMPAT_PRECISION vec2 invSize;
+COMPAT_VARYING COMPAT_PRECISION vec2 invSize;
 
 vec4 _oPosition1;
 uniform mat4 MVPMatrix;
@@ -109,7 +109,7 @@ uniform COMPAT_PRECISION vec2 TextureSize;
 uniform COMPAT_PRECISION vec2 InputSize;
 uniform sampler2D Texture;
 COMPAT_VARYING vec4 TEX0;
-varying COMPAT_PRECISION vec2 invSize;
+COMPAT_VARYING COMPAT_PRECISION vec2 invSize;
 
 // compatibility #defines
 #define Source Texture

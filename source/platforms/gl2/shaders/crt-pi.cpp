@@ -34,6 +34,23 @@ precision mediump float;
 #define COMPAT_PRECISION
 #endif
 
+// c2d fix: glsl >= 130 (desktop gl core profile) compatibility
+#if __VERSION__ >= 130
+#if defined(VERTEX)
+#define COMPAT_VARYING out
+#define COMPAT_ATTRIBUTE in
+#else
+#define COMPAT_VARYING in
+out COMPAT_PRECISION vec4 FragColor;
+#endif
+#define COMPAT_TEXTURE texture
+#else
+#define COMPAT_VARYING varying
+#define COMPAT_ATTRIBUTE attribute
+#define COMPAT_TEXTURE texture2D
+#define FragColor gl_FragColor
+#endif
+
 #define CURVATURE_X 0.10
 #define CURVATURE_Y 0.25
 #define MASK_BRIGHTNESS 0.70
@@ -49,17 +66,17 @@ precision mediump float;
 
 uniform vec2 TextureSize;
 #if defined(CURVATURE)
-varying vec2 screenScale;
+COMPAT_VARYING vec2 screenScale;
 #endif
-varying vec2 TEX0;
-varying float filterWidth;
+COMPAT_VARYING vec2 TEX0;
+COMPAT_VARYING float filterWidth;
 
 #if defined(VERTEX)
 uniform mat4 MVPMatrix;
-attribute vec4 VertexCoord;
-attribute vec4 COLOR; // c2d fix
-attribute vec2 TexCoord;
-varying vec4 COL0; // c2d fix
+COMPAT_ATTRIBUTE vec4 VertexCoord;
+COMPAT_ATTRIBUTE vec4 COLOR; // c2d fix
+COMPAT_ATTRIBUTE vec2 TexCoord;
+COMPAT_VARYING vec4 COL0; // c2d fix
 uniform vec2 InputSize;
 uniform vec2 OutputSize;
 
@@ -121,7 +138,7 @@ void main()
 #if defined(CURVATURE)
 	vec2 texcoord = Distort(TEX0);
 	if (texcoord.x < 0.0)
-		gl_FragColor = vec4(0.0);
+		FragColor = vec4(0.0);
 	else
 #else
 	vec2 texcoord = TEX0;
@@ -156,7 +173,7 @@ void main()
 		vec2 tc = vec2(texcoord.x, yCoord + dy);
 #endif
 
-		vec3 colour = texture2D(Texture, tc).rgb;
+		vec3 colour = COMPAT_TEXTURE(Texture, tc).rgb;
 
 #if defined(SCANLINES)
 #if defined(GAMMA)
@@ -178,7 +195,7 @@ void main()
 #endif
 #endif
 #if MASK_TYPE == 0
-		gl_FragColor = vec4(colour, 1.0);
+		FragColor = vec4(colour, 1.0);
 #else
 #if MASK_TYPE == 1
 		float whichMask = fract(gl_FragCoord.x * 0.5);
@@ -198,7 +215,7 @@ void main()
 			mask.z = 1.0;
 #endif
 
-		gl_FragColor = vec4(colour * mask, 1.0);
+		FragColor = vec4(colour * mask, 1.0);
 #endif
 	}
 }
